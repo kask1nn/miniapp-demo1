@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Каталог и запись</title>
-  <script src="https://telegram.org"></script>
+  <title>Каталог и запись — Академия Дизайна & IT</title>
+ <script src="https://telegram.org"></script>
   <style>
     :root {
       --bg: var(--tg-theme-bg-color, #18222d);
@@ -23,11 +23,11 @@
       margin-bottom: 12px; border: 2px solid transparent; cursor: pointer; transition: 0.2s;
     }
     .card.active { border-color: var(--btn); }
-    .card-top { display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 16px; }
-    .price { color: var(--btn); }
+    .card-top { display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 15px; gap: 8px; }
+    .price { color: var(--btn); white-space: nowrap; }
     .desc { font-size: 13px; color: var(--hint); margin-top: 6px; line-height: 1.4; }
-    .option { display: flex; align-items: center; justify-content: space-between; background: var(--sec-bg); padding: 12px 14px; border-radius: 12px; margin: 14px 0; }
-    input {
+    .option { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--sec-bg); padding: 12px 14px; border-radius: 12px; margin: 14px 0; font-size: 14px; }
+    input[type="text"], input[type="tel"] {
       width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.12);
       background: var(--sec-bg); color: var(--text); font-size: 15px; margin-bottom: 10px; outline: none;
     }
@@ -40,32 +40,32 @@
 </head>
 <body>
   <h2 id="hello">Выберите программу обучения</h2>
-  <p class="sub">Нажмите на подходящий тариф и оставьте контакт — заявка сразу улетит в бота</p>
+  <p class="sub">Нажмите на подходящий курс и оставьте контакт — заявка сразу улетит в бота</p>
 
-  <div class="card active" data-title="Старт в профессии (Базовый)" data-price="14900" onclick="selectCard(this)">
-    <div class="card-top"><span>🚀 Старт в профессии</span><span class="price">14 900 ₽</span></div>
-    <div class="desc">6 недель практики, проверка домашних заданий куратором и первый проект в портфолио.</div>
+  <div class="card active" data-title="Python и создание Telegram-ботов" data-price="29000" onclick="selectCard(this)">
+    <div class="card-top"><span>🐍 Python и Telegram-боты</span><span class="price">29 000 ₽</span></div>
+    <div class="desc">2 месяца: Aiogram 3, базы данных, интеграция нейросетей и запуск на сервере.</div>
   </div>
 
-  <div class="card" data-title="PRO с наставником" data-price="29900" onclick="selectCard(this)">
-    <div class="card-top"><span>💎 PRO с наставником</span><span class="price">29 900 ₽</span></div>
-    <div class="desc">Личные созвоны раз в неделю, помощь с поиском первых заказов и закрытый чат выпускников.</div>
+  <div class="card" data-title="Веб-дизайн с нуля до PRO" data-price="35000" onclick="selectCard(this)">
+    <div class="card-top"><span>🎨 Веб-дизайн с нуля до PRO</span><span class="price">35 000 ₽</span></div>
+    <div class="desc">3 месяца: Figma, адаптивная вёрстка и 4 готовых сайта в портфолио.</div>
   </div>
 
-  <div class="card" data-title="Индивидуальное ведение" data-price="49000" onclick="selectCard(this)">
-    <div class="card-top"><span>👑 Индивидуально</span><span class="price">49 000 ₽</span></div>
-    <div class="desc">Персональная программа под ваши задачи, ежедневная поддержка и доведение до результата.</div>
+  <div class="card" data-title="Нейросети для бизнеса и маркетинга" data-price="19000" onclick="selectCard(this)">
+    <div class="card-top"><span>🧠 Нейросети для бизнеса</span><span class="price">19 000 ₽</span></div>
+    <div class="desc">1 месяц: промпт-инжиниринг, генерация контента и автоматизация процессов.</div>
   </div>
 
   <label class="option">
-    <span>➕ Добавить модуль «Быстрый старт на фрилансе» (+3 000 ₽)</span>
-    <input type="checkbox" id="addon" style="width:20px;height:20px;margin:0;" onchange="calcTotal()" />
+    <span>➕ Личное сопровождение наставника до первого заказа (+5 000 ₽)</span>
+    <input type="checkbox" id="addon" style="width:20px;height:20px;margin:0;flex-shrink:0;" onchange="calcTotal()" />
   </label>
 
   <input type="text" id="clientName" placeholder="Ваше имя" />
   <input type="tel" id="clientPhone" placeholder="Ваш телефон или @username" />
 
-  <div class="total" id="totalText">Итого: 14 900 ₽</div>
+  <div class="total" id="totalText">Итого: 29 000 ₽</div>
   <button onclick="sendOrder()">Отправить заявку в бот</button>
 
   <script>
@@ -75,12 +75,12 @@
 
     if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
       const u = tg.initDataUnsafe.user;
-      document.getElementById("hello").innerText = `Привет, ${u.first_name}! Выберите тариф`;
+      document.getElementById("hello").innerText = `Привет, ${u.first_name}! Выберите курс`;
       document.getElementById("clientName").value = u.first_name || "";
     }
 
-    let selectedTitle = "Старт в профессии (Базовый)";
-    let basePrice = 14900;
+    let selectedTitle = "Python и создание Telegram-ботов";
+    let basePrice = 29000;
 
     function selectCard(el) {
       document.querySelectorAll(".card").forEach(c => c.classList.remove("active"));
@@ -91,7 +91,7 @@
     }
 
     function calcTotal() {
-      const addon = document.getElementById("addon").checked ? 3000 : 0;
+      const addon = document.getElementById("addon").checked ? 5000 : 0;
       document.getElementById("totalText").innerText = `Итого: ${(basePrice + addon).toLocaleString("ru-RU")} ₽`;
     }
 
@@ -103,12 +103,12 @@
         return;
       }
       const addon = document.getElementById("addon").checked;
-      const total = basePrice + (addon ? 3000 : 0);
+      const total = basePrice + (addon ? 5000 : 0);
 
       tg.sendData(JSON.stringify({
         type: "miniapp_order",
         tariff: selectedTitle,
-        addon: addon ? "Да (+3 000 ₽)" : "Нет",
+        addon: addon ? "Да (+5 000 ₽)" : "Нет",
         total: total,
         name: name,
         phone: phone
