@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Каталог и запись</title>
+  <script src="https://telegram.org"></script>
+  <style>
+    :root {
+      --bg: var(--tg-theme-bg-color, #18222d);
+      --sec-bg: var(--tg-theme-secondary-bg-color, #212d3b);
+      --text: var(--tg-theme-text-color, #ffffff);
+      --hint: var(--tg-theme-hint-color, #8b9bb4);
+      --btn: var(--tg-theme-button-color, #2ea6ff);
+      --btn-text: var(--tg-theme-button-text-color, #ffffff);
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; padding: 16px; background: var(--bg); color: var(--text); }
+    h2 { margin: 0 0 6px; font-size: 20px; }
+    p.sub { margin: 0 0 16px; color: var(--hint); font-size: 14px; }
+    .card {
+      background: var(--sec-bg); border-radius: 14px; padding: 14px;
+      margin-bottom: 12px; border: 2px solid transparent; cursor: pointer; transition: 0.2s;
+    }
+    .card.active { border-color: var(--btn); }
+    .card-top { display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 16px; }
+    .price { color: var(--btn); }
+    .desc { font-size: 13px; color: var(--hint); margin-top: 6px; line-height: 1.4; }
+    .option { display: flex; align-items: center; justify-content: space-between; background: var(--sec-bg); padding: 12px 14px; border-radius: 12px; margin: 14px 0; }
+    input {
+      width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.12);
+      background: var(--sec-bg); color: var(--text); font-size: 15px; margin-bottom: 10px; outline: none;
+    }
+    .total { font-size: 17px; font-weight: 700; text-align: right; margin: 10px 0 14px; }
+    button {
+      width: 100%; padding: 14px; border: none; border-radius: 12px;
+      background: var(--btn); color: var(--btn-text); font-size: 16px; font-weight: 700; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <h2 id="hello">Выберите программу обучения</h2>
+  <p class="sub">Нажмите на подходящий тариф и оставьте контакт — заявка сразу улетит в бота</p>
+
+  <div class="card active" data-title="Старт в профессии (Базовый)" data-price="14900" onclick="selectCard(this)">
+    <div class="card-top"><span>🚀 Старт в профессии</span><span class="price">14 900 ₽</span></div>
+    <div class="desc">6 недель практики, проверка домашних заданий куратором и первый проект в портфолио.</div>
+  </div>
+
+  <div class="card" data-title="PRO с наставником" data-price="29900" onclick="selectCard(this)">
+    <div class="card-top"><span>💎 PRO с наставником</span><span class="price">29 900 ₽</span></div>
+    <div class="desc">Личные созвоны раз в неделю, помощь с поиском первых заказов и закрытый чат выпускников.</div>
+  </div>
+
+  <div class="card" data-title="Индивидуальное ведение" data-price="49000" onclick="selectCard(this)">
+    <div class="card-top"><span>👑 Индивидуально</span><span class="price">49 000 ₽</span></div>
+    <div class="desc">Персональная программа под ваши задачи, ежедневная поддержка и доведение до результата.</div>
+  </div>
+
+  <label class="option">
+    <span>➕ Добавить модуль «Быстрый старт на фрилансе» (+3 000 ₽)</span>
+    <input type="checkbox" id="addon" style="width:20px;height:20px;margin:0;" onchange="calcTotal()" />
+  </label>
+
+  <input type="text" id="clientName" placeholder="Ваше имя" />
+  <input type="tel" id="clientPhone" placeholder="Ваш телефон или @username" />
+
+  <div class="total" id="totalText">Итого: 14 900 ₽</div>
+  <button onclick="sendOrder()">Отправить заявку в бот</button>
+
+  <script>
+    const tg = window.Telegram.WebApp;
+    tg.ready();
+    tg.expand();
+
+    if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
+      const u = tg.initDataUnsafe.user;
+      document.getElementById("hello").innerText = `Привет, ${u.first_name}! Выберите тариф`;
+      document.getElementById("clientName").value = u.first_name || "";
+    }
+
+    let selectedTitle = "Старт в профессии (Базовый)";
+    let basePrice = 14900;
+
+    function selectCard(el) {
+      document.querySelectorAll(".card").forEach(c => c.classList.remove("active"));
+      el.classList.add("active");
+      selectedTitle = el.dataset.title;
+      basePrice = Number(el.dataset.price);
+      calcTotal();
+    }
+
+    function calcTotal() {
+      const addon = document.getElementById("addon").checked ? 3000 : 0;
+      document.getElementById("totalText").innerText = `Итого: ${(basePrice + addon).toLocaleString("ru-RU")} ₽`;
+    }
+
+    function sendOrder() {
+      const name = document.getElementById("clientName").value.trim() || "Клиент из Mini App";
+      const phone = document.getElementById("clientPhone").value.trim();
+      if (phone.length < 4) {
+        tg.showAlert("Укажите телефон или @username для связи!");
+        return;
+      }
+      const addon = document.getElementById("addon").checked;
+      const total = basePrice + (addon ? 3000 : 0);
+
+      tg.sendData(JSON.stringify({
+        type: "miniapp_order",
+        tariff: selectedTitle,
+        addon: addon ? "Да (+3 000 ₽)" : "Нет",
+        total: total,
+        name: name,
+        phone: phone
+      }));
+    }
+  </script>
+</body>
+</html>
